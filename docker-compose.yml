@@ -1,8 +1,23 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-local_ai}
+      POSTGRES_USER: ${POSTGRES_USER:-local_ai}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
   api:
     build: ./server
     restart: unless-stopped
     env_file:
       - .env
+    depends_on:
+      - postgres
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
+
+volumes:
+  postgres_data:
